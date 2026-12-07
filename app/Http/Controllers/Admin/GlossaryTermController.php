@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\GlossaryTerm;
 use App\Models\Page;
+use App\Services\ContentBlocks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -60,7 +61,9 @@ class GlossaryTermController extends Controller
         // внешние ссылки (см. кейс «Внеземные Цивилизации (ВЦ)»)
         $data['slug'] = $term?->slug ?? Str::slug($data['term']);
         // Ссылки на localhost из редактора → относительные
-        $data['definition'] = app(\App\Services\LocalLinks::class)->relativize($data['definition']);
+        $data['definition'] = app(ContentBlocks::class)->normalize(
+            app(\App\Services\LocalLinks::class)->relativize($data['definition']),
+        );
 
         return $data;
     }

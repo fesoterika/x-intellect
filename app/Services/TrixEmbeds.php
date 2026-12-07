@@ -85,9 +85,9 @@ class TrixEmbeds
         }
 
         return preg_replace_callback(
-            '#<figure[^>]*data-trix-attachment="([^"]*)"[^>]*>.*?</figure>#is',
+            '#<figure[^>]*data-trix-attachment=(["\'])(.*?)\1[^>]*>.*?</figure>#is',
             function ($m) {
-                $attrs = json_decode(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true);
+                $attrs = json_decode(html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true);
                 if (! is_array($attrs) || ($attrs['contentType'] ?? '') !== self::CONTENT_TYPE) {
                     return $m[0]; // чужое вложение (картинка, таблица) — не трогаем
                 }

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Page;
 use App\Models\Section;
+use App\Services\ContentBlocks;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -81,7 +82,9 @@ class SectionRequest extends FormRequest
 
         // Ссылки на localhost из редактора → относительные
         if (! empty($data['description'])) {
-            $data['description'] = app(\App\Services\LocalLinks::class)->relativize($data['description']);
+            $data['description'] = app(ContentBlocks::class)->normalize(
+                app(\App\Services\LocalLinks::class)->relativize($data['description']),
+            );
         }
 
         return $data;

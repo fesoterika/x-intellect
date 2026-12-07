@@ -69,6 +69,23 @@ class RichDescriptionsTest extends TestCase
         $this->assertNull(Section::where('slug', 'novyj-razdel')->first()->description);
     }
 
+    public function test_compact_editors_save_pasted_figures_outside_the_text_block(): void
+    {
+        $image = '<figure><img src="/image.webp"></figure>';
+        $input = '<blockquote>Текст'.$image.'</blockquote>';
+        $expected = '<blockquote>Текст</blockquote>'.$image;
+
+        $this->actingAs($this->editor())->post(route('admin.sections.store'), [
+            'title' => 'Описание', 'slug' => 'opisanie', 'description' => $input,
+        ])->assertRedirect(route('admin.sections.index'));
+        $this->post(route('admin.glossary.store'), [
+            'term' => 'Термин', 'definition' => $input,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($expected, Section::where('slug', 'opisanie')->firstOrFail()->description);
+        $this->assertSame($expected, GlossaryTerm::where('term', 'Термин')->firstOrFail()->definition);
+    }
+
     public function test_glossary_admin_uses_trix_editor_for_definition(): void
     {
         GlossaryTerm::create(['term' => 'Аура', 'slug' => 'aura', 'definition' => 'Полевая оболочка человека.']);

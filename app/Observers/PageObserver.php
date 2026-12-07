@@ -6,6 +6,7 @@ use App\Jobs\RegenerateSitemap;
 use App\Jobs\SubmitToIndexNow;
 use App\Models\Page;
 use App\Models\Redirect;
+use App\Services\ContentBlocks;
 use App\Services\GlossaryLinker;
 use App\Services\ImageAligner;
 use App\Services\ImageFigures;
@@ -39,6 +40,7 @@ class PageObserver
         protected LinkTargets $linkTargets,
         protected AttachmentDownloads $downloads,
         protected LocalLinks $localLinks,
+        protected ContentBlocks $contentBlocks,
     ) {}
 
     public function saving(Page $page): void
@@ -49,6 +51,10 @@ class PageObserver
             $page->unsetRelation('section');
         }
         $this->refreshCanonicalOnMove($page);
+
+        // Переносим фигуры до разворачивания, пока HTML-парсер не закрыл
+        // заголовок перед таблицей или внешней вставкой автоматически.
+        $page->body = $this->contentBlocks->normalize($page->body);
 
         // Таблицы-вложения Trix → чистый <table> (см. TrixTables) — ДО
         // остальной обработки, чтобы alt картинок и тултипы глоссария

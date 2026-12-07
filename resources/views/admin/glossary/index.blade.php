@@ -75,7 +75,7 @@
                         </div>
                         <div class="xi-def-editor">
                             <label class="block text-xs font-medium text-gray-500 mb-1">Определение</label>
-                            <input id="def-{{ $term->id }}" type="hidden" name="definition" value="{{ $term->definitionHtml() }}">
+                            <input id="def-{{ $term->id }}" type="hidden" name="definition" value="{{ app(\App\Services\ContentBlocks::class)->normalize($term->definitionHtml()) }}">
                             <trix-editor input="def-{{ $term->id }}" class="trix-content bg-white border border-gray-300 rounded-md text-sm" style="min-height: 5rem;"></trix-editor>
                         </div>
                         <div class="flex gap-4 items-center">

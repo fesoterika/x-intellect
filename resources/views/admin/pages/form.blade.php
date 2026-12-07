@@ -155,6 +155,7 @@
                         $xiBody = old('body', app(\App\Services\TrixTables::class)->embed(
                             app(\App\Services\TrixEmbeds::class)->embed($page->body),
                         ));
+                        $xiBody = app(\App\Services\ContentBlocks::class)->normalize($xiBody);
                     @endphp
                     <input id="body" type="hidden" name="body" value="{{ $xiBody }}">
                     @php

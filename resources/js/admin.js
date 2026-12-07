@@ -2,6 +2,7 @@
 // в Blade-форму без React/Vue-рантайма (Этап 2 плана)
 import 'trix';
 import 'trix/dist/trix.css';
+import { finishFileAttachment, insertionEditor, replaceAudioAttachment, separateInsertions } from './editor-insertions';
 // Стили контента редактора — ПОСЛЕ trix.css, чтобы перебить их и preflight
 import '../css/trix-content.css';
 
@@ -151,6 +152,10 @@ function uploadFile(file, onProgress, pageId) {
 // Ранний отсев неподдерживаемых/слишком больших файлов — до создания вложения
 document.addEventListener('trix-file-accept', (event) => {
     if (!event.file) return;
+    if (event.target.closest('.xi-def-editor')) {
+        event.preventDefault();
+        return;
+    }
     if (!isUploadableType(event.file) || event.file.size > UPLOAD_MAX_MB * 1024 * 1024) {
         event.preventDefault();
         alert(UPLOAD_ERROR);
@@ -358,12 +363,7 @@ function createEmbedDialog(editorEl, embedBtn) {
         // color: highlight;"> вокруг вставки. Закрытие снимает заморозку и
         // возвращает курсор на прежнее место.
         setTimeout(() => {
-            const editor = editorEl.editor;
-            if (!editor.getSelectedRange()) {
-                const end = editor.getDocument().getLength();
-                editor.setSelectedRange([end, end]);
-            }
-            editor.insertAttachment(new window.Trix.Attachment({
+            insertionEditor(editorEl).insertAttachment(new window.Trix.Attachment({
                 content: embedCard(code),
                 contentType: EMBED_CONTENT_TYPE,
                 code,
@@ -405,6 +405,10 @@ function enhanceEditor(editorEl) {
         return true; // уже дообогащена
     }
 
+    const { editor } = editorEl;
+    editor.filters = editor.filters.filter((filter) => filter !== window.Trix.filters.attachmentGalleryFilter);
+    editor.filters.push(separateInsertions);
+
     // Кнопки уровней заголовков H2–H5 — на место штатной кнопки Heading (h1).
     const heading1 = group.querySelector('[data-trix-attribute="heading1"]');
     [2, 3, 4, 5].forEach((level) => {
@@ -437,23 +441,18 @@ function enhanceEditor(editorEl) {
     audioBtn.addEventListener('click', () => {
         const id = prompt('ID медиафайла (см. раздел «Медиа»):');
         if (!id || !/^\d+$/.test(id.trim())) return;
-        const editor = editorEl.editor;
-        editorEl.focus();
-        if (!editor.getSelectedRange()) {
-            const end = editor.getDocument().getLength();
-            editor.setSelectedRange([end, end]);
-        }
-        editor.insertString(`[[audio:${id.trim()}]]`);
+        insertionEditor(editorEl).insertString(`[[audio:${id.trim()}]]`);
     });
     mediaGroup.appendChild(audioBtn);
 
-    // Кнопка вставки изображения в позицию курсора
+    // Кнопка вставки изображения после блока с курсором
     const imgBtn = document.createElement('button');
     imgBtn.type = 'button';
     imgBtn.className = 'trix-button xi-icon-btn';
     imgBtn.dataset.xImage = '1';
     imgBtn.innerHTML = ICONS.image;
     imgBtn.title = 'Вставить изображение';
+    imgBtn.addEventListener('mousedown', (e) => e.preventDefault());
     imgBtn.addEventListener('click', () => {
         const input = document.createElement('input');
         input.type = 'file';
@@ -465,7 +464,7 @@ function enhanceEditor(editorEl) {
             if (!file) return;
             // Нативная вставка файла Trix → сработает trix-attachment-add с файлом,
             // где мы грузим на сервер с прогресс-баром (виден прямо на картинке)
-            editorEl.editor.insertFile(file);
+            insertionEditor(editorEl).insertFile(file);
         });
         document.body.appendChild(input);
         input.click();
@@ -495,12 +494,7 @@ function enhanceEditor(editorEl) {
     tableBtn.title = 'Вставить таблицу';
     tableBtn.addEventListener('mousedown', (e) => e.preventDefault());
     tableBtn.addEventListener('click', () => {
-        const editor = editorEl.editor;
-        editorEl.focus();
-        if (!editor.getSelectedRange()) {
-            const end = editor.getDocument().getLength();
-            editor.setSelectedRange([end, end]);
-        }
+        const editor = insertionEditor(editorEl);
         const att = new window.Trix.Attachment({
             content: EMPTY_TABLE_HTML,
             contentType: TABLE_CONTENT_TYPE,
@@ -695,12 +689,10 @@ document.addEventListener('trix-attachment-add', (event) => {
                 if (res.type === 'audio') {
                     // Аудио — не вложение Trix, а short-код: на публичной
                     // странице развернётся в аудиоплеер (см. PageRenderer)
-                    attachment.remove();
-                    editorEl.editor.insertString(`[[audio:${res.id}]]`);
+                    replaceAudioAttachment(editorEl, attachment, res.id);
                     return;
                 }
-                attachment.setUploadProgress(100);
-                attachment.setAttributes({ url: res.url, href: res.url });
+                finishFileAttachment(editorEl, attachment, res.url);
             })
             .catch((err) => {
                 attachment.remove();

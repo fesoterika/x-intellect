@@ -45,7 +45,7 @@
                 {{-- Тот же Trix, что у страниц: жирный/курсив, ссылки, списки, цитаты.
                      Разметка отображается на странице раздела (класс .section-desc) --}}
                 <input id="section-description" type="hidden" name="description"
-                       value="{{ old('description', $section->descriptionHtml()) }}">
+                       value="{{ app(\App\Services\ContentBlocks::class)->normalize(old('description', $section->descriptionHtml())) }}">
                 <trix-editor input="section-description" class="trix-content bg-white border border-gray-300 rounded-md" style="min-height: 7rem;"></trix-editor>
                 <p class="text-xs text-gray-400 mt-1">Показывается под заголовком раздела; на главной в плитке — как обычный текст без оформления.</p>
             </div>
