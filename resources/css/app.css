@@ -1939,10 +1939,35 @@ html { scroll-padding-top: 84px; }
 }
 
 .site-footer-inner { max-width: 1080px; margin: 0 auto; display: grid; gap: 18px; }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.site-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .site-footer a { color: var(--xi-ink-soft); text-decoration: none; }
 .site-footer a:hover { color: var(--xi-accent); }
 .site-footer .legal { max-width: 720px; line-height: 1.6; }
+
+.site-footer .site-footer-telegram {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border: 1px solid #dfd4fa;
+    border-radius: 999px;
+    background: #f0ebff;
+    color: #5733aa;
+    font-weight: 600;
+}
+.site-footer .site-footer-telegram:hover {
+    text-decoration: underline;
+}
+.site-footer-telegram svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-right: 7px;
+}
+:root[data-theme="dark"] .site-footer .site-footer-telegram {
+    border-color: #4a3b74;
+    background: #292148;
+    color: #d6c6ff;
+}
 
 /* Блок «Поделиться» после материала (без сторонних скриптов) */
 .share {

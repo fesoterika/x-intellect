@@ -47,7 +47,7 @@
 
     <a class="share-btn" href="{{ $links['Телеграм'] }}" target="_blank" rel="noopener noreferrer nofollow"
        title="Телеграм" aria-label="Поделиться в Телеграме">
-        <svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Телеграм"><title>Телеграм</title><path d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.34-1.78.83l-4.92-3.63-2.37 2.28c-.26.26-.48.48-.99.48l.35-5 9.1-8.22c.4-.35-.09-.55-.62-.2L4.21 13.1l-4.85-1.52c-1.05-.33-1.07-1.05.22-1.56L20.6 2.78c.88-.32 1.64.2 1.34 1.52z" transform="translate(1 0)"/></svg>
+        <x-telegram-icon />
     </a>
 
     <a class="share-btn" href="{{ $links['MAX'] }}" target="_blank" rel="noopener noreferrer nofollow"

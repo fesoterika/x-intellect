@@ -326,7 +326,13 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
                 <nav aria-label="Футер">
                     @foreach ($footerMenu ?? [] as $item)
-                        <a href="{{ $item->url }}">{{ $item->label }}</a>
+                        @php($telegram = $item->isTelegramLink())
+                        <a href="{{ $item->url }}" @class(['site-footer-telegram' => $telegram])>
+                            @if ($telegram)
+                                <x-telegram-icon />
+                            @endif
+                            {{ $item->label }}
+                        </a>
                     @endforeach
                 </nav>
 

@@ -57,6 +57,14 @@ class MenuItem extends Model
         static::deleted($flush);
     }
 
+    public function isTelegramLink(): bool
+    {
+        $parts = parse_url($this->url);
+
+        return in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            && in_array(strtolower($parts['host'] ?? ''), ['t.me', 'telegram.me', 'www.t.me', 'www.telegram.me'], true);
+    }
+
     public function scopeLocation(Builder $query, string $location): Builder
     {
         return $query->where('location', $location)->orderBy('position');

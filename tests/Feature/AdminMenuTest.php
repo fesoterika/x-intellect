@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\DomCrawler\Crawler;
 use Tests\TestCase;
 
 /**
@@ -36,6 +37,22 @@ class AdminMenuTest extends TestCase
         $footerCaption = strpos($html, '>Футер</h3>');
         $this->assertLessThan($footerCaption, strpos($html, 'Вики'));
         $this->assertGreaterThan($footerCaption, strpos($html, 'Правила'));
+    }
+
+    public function test_footer_highlights_telegram_links_by_their_url(): void
+    {
+        foreach (['https://telegram.me/+invite', 'https://t.me/channel', '/about/telegram', 'https://t.me.example.com/'] as $url) {
+            MenuItem::create(['location' => 'footer', 'label' => 'Ресурс', 'url' => $url, 'position' => 1]);
+        }
+
+        $page = $this->get('/')->assertOk();
+        $links = (new Crawler($page->getContent()))->filter('.site-footer nav a');
+        $highlighted = $links->filter('.site-footer-telegram');
+
+        $this->assertCount(4, $links);
+        $this->assertCount(2, $highlighted);
+        $this->assertEqualsCanonicalizing(['https://telegram.me/+invite', 'https://t.me/channel'], $highlighted->extract(['href']));
+        $this->assertCount(2, $highlighted->filter('svg[aria-hidden="true"]'));
     }
 
     public function test_admin_can_switch_the_header_logo_and_restore_the_default(): void
