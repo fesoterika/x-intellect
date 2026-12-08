@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\ForumTopic;
 use App\Models\GlossaryTerm;
 use App\Models\Page;
+use App\Models\PageRevision;
 use App\Models\Section;
 use App\Models\Setting;
 use Illuminate\Console\Command;
@@ -79,7 +80,7 @@ class ApplySeoReview extends Command
                             'source_type' => $model->source_type, 'source_url' => $model->source_url,
                             'archived_at' => $model->archived_at,
                             'note' => 'Обновлена командой '.now()->format('d.m.Y H:i'),
-                            'reason' => 'Согласованный SEO-аудит 07.10.2026: URL и тело страницы сохранены.',
+                            'reason' => PageRevision::SEO_REVIEW_REASON,
                         ]);
                     }
                     $model->getConnection()->table($model->getTable())->where('id', $model->id)->update($changes + ['updated_at' => now()]);

@@ -826,6 +826,7 @@ html { scroll-padding-top: 84px; }
 /* Заголовок + кнопка правки (видна только редактору/админу) */
 .title-with-edit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
 .title-with-edit .page-title { margin: 0; }
+.page-old-title { margin: 4px 0 0; color: var(--xi-ink-soft); font-size: 14px; line-height: 1.5; }
 .edit-link {
     display: inline-flex;
     align-items: center;

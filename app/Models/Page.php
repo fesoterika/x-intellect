@@ -66,6 +66,13 @@ class Page extends Model
         return $this->hasMany(PageRevision::class)->latest();
     }
 
+    public function seoReviewOldTitle(): ?string
+    {
+        $title = $this->revisions->firstWhere('reason', PageRevision::SEO_REVIEW_REASON)?->title;
+
+        return $title === $this->title ? null : $title;
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');

@@ -74,6 +74,7 @@ class ReviewedSeoTest extends TestCase
         try {
             $this->artisan('seo:apply-review', ['manifest' => $file])->assertSuccessful();
             $this->assertSame($before, $page->fresh()->getAttributes());
+            $this->get($page->url())->assertOk()->assertDontSee('Старое название:');
             $this->artisan('seo:apply-review', ['manifest' => $file, '--apply' => true, '--backup' => $backup])->assertSuccessful();
             $after = $page->fresh();
             foreach (['slug', 'section_id', 'body', 'body_rendered', 'published_at'] as $field) {
@@ -84,6 +85,10 @@ class ReviewedSeoTest extends TestCase
             $this->assertSame('https://example.org/cover.png', $after->seoValue('og_image'));
             $this->assertSame($record['url'], 'https://x-intellect.org'.$after->url());
             $this->assertSame($before['title'], $after->revisions()->first()->title);
+            $this->get($after->url())->assertOk()->assertSeeInOrder([
+                '<h1 class="page-title">'.e($record['title']).'</h1>',
+                '<p class="page-old-title"><strong>Старое название:</strong> '.e($before['title']).'</p>',
+            ], false);
             $this->assertFileExists($backup);
         } finally {
             @unlink($file);
