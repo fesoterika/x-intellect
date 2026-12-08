@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\HeaderLogo;
 use App\Models\MenuItem;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,12 +14,16 @@ class MenuItemController extends Controller
     {
         // Корневые с детьми — для отображения вложенности
         $roots = MenuItem::root()->with('children')->orderBy('position')->get();
+        $logos = HeaderLogo::choices();
+        $activeLogo = HeaderLogo::activeKey();
 
         return view('admin.menu.index', [
             // Шапка и футер — отдельными блоками: это два независимых меню,
             // вперемешку их не отредактировать.
             'headerItems' => $roots->where('location', 'header'),
             'footerItems' => $roots->where('location', 'footer'),
+            'headerLogos' => $logos,
+            'activeHeaderLogo' => isset($logos[$activeLogo]) ? $activeLogo : HeaderLogo::DEFAULT_KEY,
             // Кандидаты в родители: только корневые пункты шапки — выпадающее
             // подменю есть лишь у неё, ребёнок футерного пункта не отрисуется.
             'parents' => $roots->where('location', 'header')->values(),

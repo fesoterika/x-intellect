@@ -404,7 +404,31 @@ html { scroll-padding-top: 84px; }
     margin-right: auto;
 }
 
-.site-logo img { width: 38px; height: 38px; flex-shrink: 0; border-radius: 8px; }
+.xi-header-logo {
+    position: relative;
+    display: block;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.xi-header-logo__base {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.xi-header-logo__overlay {
+    position: absolute;
+    inset: -32%;
+    width: 164%;
+    height: 164%;
+    max-width: none;
+    pointer-events: none;
+}
+
 /* Подзаголовок остаётся гротеском — контраст со словомаркой-антиквой */
 .site-logo .tagline {
     display: block;

@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\HeaderLogo;
 use App\Models\MenuItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -33,6 +36,77 @@ class AdminMenuTest extends TestCase
         $footerCaption = strpos($html, '>Футер</h3>');
         $this->assertLessThan($footerCaption, strpos($html, 'Вики'));
         $this->assertGreaterThan($footerCaption, strpos($html, 'Правила'));
+    }
+
+    public function test_admin_can_switch_the_header_logo_and_restore_the_default(): void
+    {
+        $this->actingAs($this->admin())->get(route('admin.menu.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['Шапка сайта', 'Логотип шапки', 'Обычный', 'Новогодний', 'Футер'])
+            ->assertSee('value="standard" checked', false);
+
+        $this->get(route('home'))->assertOk()->assertDontSee('header-logo-new-year.png');
+
+        $this->put(route('admin.menu.logo.update'), ['logo' => 'new-year'])
+            ->assertRedirect(route('admin.menu.index'));
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('src="/images/header-logo-new-year.png"', false)
+            ->assertSee('rel="icon" type="image/svg+xml" href="/favicon.svg"', false);
+
+        $this->put(route('admin.menu.logo.update'), ['logo' => 'standard'])
+            ->assertRedirect(route('admin.menu.index'));
+
+        $this->get(route('home'))->assertOk()->assertDontSee('header-logo-new-year.png');
+    }
+
+    public function test_uploaded_logo_is_available_for_selection_and_a_missing_file_falls_back(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin())->post(route('admin.menu.logo.store'), [
+            'logo_name' => 'Весенний',
+            'logo_file' => UploadedFile::fake()->image('spring.png', 152, 152),
+        ])->assertRedirect(route('admin.menu.index'));
+
+        $logo = HeaderLogo::query()->sole();
+        Storage::disk('public')->assertExists($logo->path);
+        $this->get(route('admin.menu.index'))->assertSee('Весенний');
+        $this->get(route('home'))->assertDontSee($logo->path);
+
+        $this->put(route('admin.menu.logo.update'), ['logo' => 'upload-'.$logo->id])
+            ->assertRedirect(route('admin.menu.index'));
+        $this->get(route('home'))->assertSee('src="/storage/'.$logo->path.'"', false);
+
+        Storage::disk('public')->delete($logo->path);
+        $this->get(route('home'))->assertOk()
+            ->assertDontSee($logo->path)
+            ->assertSee('class="xi-header-logo__base" src="/favicon.svg"', false);
+    }
+
+    public function test_logo_selection_rejects_unknown_logos_and_upload_rejects_unsupported_files(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin());
+        $this->put(route('admin.menu.logo.update'), ['logo' => 'upload-999'])
+            ->assertSessionHasErrors('logo');
+
+        $this->post(route('admin.menu.logo.store'), [
+            'logo_name' => 'Векторный',
+            'logo_file' => UploadedFile::fake()->createWithContent('custom.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'),
+        ])->assertSessionHasErrors('logo_file');
+
+        $this->assertDatabaseCount('header_logos', 0);
+        Storage::disk('public')->assertDirectoryEmpty('header-logos');
+    }
+
+    public function test_editor_cannot_manage_header_logos(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'editor']));
+
+        $this->put(route('admin.menu.logo.update'), ['logo' => 'new-year'])->assertForbidden();
+        $this->post(route('admin.menu.logo.store'))->assertForbidden();
     }
 
     /** Подпункт показывается внутри блока своего родителя. */

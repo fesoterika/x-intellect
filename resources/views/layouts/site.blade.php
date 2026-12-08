@@ -254,7 +254,7 @@
     <header class="site-header" x-data="{ menuOpen: false }" @keydown.escape.window="menuOpen = false">
         <div class="site-header-inner">
             <a class="site-logo" href="{{ route('home') }}">
-                <img src="/favicon.svg" width="38" height="38" alt="">
+                <x-header-logo :logo="$headerLogo" />
                 <span>
                     X-Intellect.org
                     <span class="tagline">новый сайт проекта</span>

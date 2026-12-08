@@ -67,6 +67,8 @@ Route::prefix('admin')
             // Схлопывание цепочек редиректов (artisan redirects:check --fix)
             Route::post('redirects/fix-chains', [Admin\RedirectController::class, 'fixChains'])->name('redirects.fix-chains');
             Route::resource('redirects', Admin\RedirectController::class)->only(['index', 'store', 'update', 'destroy']);
+            Route::post('menu/logo', [Admin\HeaderLogoController::class, 'store'])->name('menu.logo.store');
+            Route::put('menu/logo', [Admin\HeaderLogoController::class, 'update'])->name('menu.logo.update');
             Route::resource('menu', Admin\MenuItemController::class)->only(['index', 'store', 'update', 'destroy']);
 
             // Архив форума: правка/удаление тем, разделов и сообщений.

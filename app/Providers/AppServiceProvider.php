@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\HeaderLogo;
 use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
@@ -34,5 +35,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('headerMenu', MenuItem::tree('header'))
                 ->with('footerMenu', MenuItem::tree('footer'));
         });
+
+        View::composer('layouts.site', fn ($view) => $view->with('headerLogo', HeaderLogo::current()));
     }
 }

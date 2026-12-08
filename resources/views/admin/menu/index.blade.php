@@ -41,14 +41,18 @@
         </form>
 
         @foreach ([
-            ['Шапка сайта', $headerItems, 'Верхнее меню. Только у него бывает выпадающее подменю.'],
-            ['Футер', $footerItems, 'Нижнее меню. Один уровень: подпункты здесь не выводятся.'],
-        ] as [$caption, $group, $hint])
+            'header' => ['Шапка сайта', $headerItems, 'Верхнее меню. Только у него бывает выпадающее подменю.'],
+            'footer' => ['Футер', $footerItems, 'Нижнее меню. Один уровень: подпункты здесь не выводятся.'],
+        ] as $location => [$caption, $group, $hint])
             <section>
                 <div class="flex items-baseline justify-between mb-2">
                     <h3 class="font-semibold text-gray-800">{{ $caption }}</h3>
                     <span class="text-xs text-gray-400">{{ $hint }}</span>
                 </div>
+
+                @if ($location === 'header')
+                    @include('admin.menu.logo')
+                @endif
 
                 <div class="bg-white rounded-lg shadow divide-y">
                     @forelse ($group as $item)
