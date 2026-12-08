@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\GlossaryTerm;
 use App\Models\Page;
+use App\Models\PageRevision;
 use App\Models\Redirect;
 use App\Models\Section;
 use App\Models\User;
@@ -60,12 +61,19 @@ class PublicSiteTest extends TestCase
     public function test_fesoterika_author_page_renders_with_person_schema(): void
     {
         $this->seedCore();
+        $author = Page::where('slug', 'fesoterika')->firstOrFail();
+        $author->revisions()->create([
+            'title' => 'Прежний заголовок страницы автора',
+            'body' => $author->body,
+            'reason' => PageRevision::SEO_REVIEW_REASON,
+        ]);
 
         $this->get('/fesoterika')
             ->assertOk()
             ->assertSee('fesoterika')
             ->assertSee('"@type": "Person"', false)
-            ->assertSee('github.com/Fesoterika', false);
+            ->assertSee('github.com/Fesoterika', false)
+            ->assertDontSee('Старое название:');
     }
 
     public function test_courses_page_shows_responsibility_warning(): void

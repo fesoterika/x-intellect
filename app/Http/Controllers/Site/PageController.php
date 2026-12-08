@@ -57,7 +57,7 @@ class PageController extends Controller
         abort_unless($page->isPublished() || auth()->user()?->isEditor(), 404);
 
         return view('site.author', [
-            'page' => $page->load(['media', 'revisions']),
+            'page' => $page->load('media'),
             'body' => $this->renderer->render($page),
         ]);
     }

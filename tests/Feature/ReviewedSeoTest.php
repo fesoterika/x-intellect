@@ -63,6 +63,7 @@ class ReviewedSeoTest extends TestCase
     public function test_apply_is_dry_by_default_and_preserves_body_slug_and_other_seo_fields(): void
     {
         $page = $this->page();
+        $page->update(['source_type' => 'archive_sferarazuma']);
         $page->refresh();
         $before = $page->getAttributes();
         $record = $this->record($page);
@@ -89,6 +90,8 @@ class ReviewedSeoTest extends TestCase
                 '<h1 class="page-title">'.e($record['title']).'</h1>',
                 '<p class="page-old-title"><strong>Старое название:</strong> '.e($before['title']).'</p>',
             ], false);
+            $after->update(['source_type' => 'new']);
+            $this->get($after->url())->assertOk()->assertSee('Новый материал')->assertDontSee('Старое название:');
             $this->assertFileExists($backup);
         } finally {
             @unlink($file);

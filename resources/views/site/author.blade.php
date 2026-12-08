@@ -23,7 +23,6 @@
                         <h1 class="page-title" style="margin: 0;">{{ $page->title }}</h1>
                         <x-edit-link :href="route('admin.pages.edit', $page)" label="Редактировать страницу" />
                     </div>
-                    @include('site.partials.old-title', ['oldTitle' => $page->seoReviewOldTitle()])
                     <p style="margin: 4px 0 0; color: var(--xi-ink-faint);">Разработчик нового сайта</p>
                 </div>
             </div>

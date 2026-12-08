@@ -50,7 +50,9 @@
             <h1 class="page-title">{{ $page->title }}</h1>
             <x-edit-link :href="route('admin.pages.edit', $page)" label="Редактировать статью" />
         </div>
-        @include('site.partials.old-title', ['oldTitle' => $page->seoReviewOldTitle()])
+        @if ($page->source_type !== 'new')
+            @include('site.partials.old-title', ['oldTitle' => $page->seoReviewOldTitle()])
+        @endif
 
         {{-- Строка с линией-акцентом: пустое место справа от затухающей линии
              занимает подсказка-якорь к аудио — верх страницы не перегружается --}}
