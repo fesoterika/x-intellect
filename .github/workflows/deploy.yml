@@ -36,7 +36,12 @@ jobs:
       - name: Upload via SSH (rsync)
         uses: burnett01/rsync-deployments@7.1.0
         with:
+          # Как в .gitignore, сохраняем серверный файл IndexNow при --delete.
+          # robots.txt и llms.txt по-прежнему обновляются из репозитория.
           switches: -avz --delete
+            --include=/public/robots.txt
+            --include=/public/llms.txt
+            --exclude=/public/*.txt
             --exclude '.env'
             --exclude 'storage/app'
             --exclude 'storage/logs'
