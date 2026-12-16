@@ -27,7 +27,10 @@ class PublicSiteTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('X-Intellect', false)
-            ->assertSee('Разделы архива');
+            ->assertSee('Разделы архива')
+            ->assertSee('rel="describedby" href="/llms.txt"', false)
+            ->assertSee('"@id": "'.rtrim(config('app.url'), '/').'/#website"', false)
+            ->assertSee('Х-Интеллект');
     }
 
     public function test_section_page_renders(): void
@@ -43,12 +46,19 @@ class PublicSiteTest extends TestCase
     {
         $this->seedCore();
 
-        $this->get('/about/o-sajte-x-intellect')
+        $response = $this->get('/about/o-sajte-x-intellect')
             ->assertOk()
             ->assertSee('О сайте X-INTELLECT')
+            ->assertSee('rel="describedby" href="/llms.txt"', false)
             ->assertSee('Архив X-Intellect')          // бейдж эпохи
             ->assertSee('application/ld+json', false) // JSON-LD разметка
             ->assertSee('Владелец сайта не является автором проекта'); // дисклеймер в футере
+
+        preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $response->getContent(), $matches);
+        $schemas = collect($matches[1])->map(fn ($json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+        $website = $schemas->firstWhere('@type', 'WebSite');
+        $article = $schemas->firstWhere('@type', 'Article');
+        $this->assertSame($website['@id'], $article['isPartOf']['@id']);
     }
 
     public function test_draft_page_is_hidden_from_guests(): void
@@ -508,7 +518,21 @@ class PublicSiteTest extends TestCase
         $this->assertFileExists(public_path('robots.txt'));
         $this->assertFileExists(public_path('llms.txt'));
         $this->assertStringContainsString('Disallow: /admin', file_get_contents(public_path('robots.txt')));
-        $this->assertStringContainsString('/fesoterika', file_get_contents(public_path('llms.txt')));
+        $llms = file_get_contents(public_path('llms.txt'));
+        foreach ([
+            '/fesoterika',
+            '/about/alexandrglaz',
+            '/about/publikatsii-o-proekte',
+            '/about/publikatsii-o-proekte#newsletters',
+            '/library/gazetnye-publikatsii-aleksandra-glaza-1990-1991',
+            '/library/sfera-razuma',
+            '/articles',
+            '/sitemap.xml',
+        ] as $path) {
+            $this->assertStringContainsString('](https://x-intellect.org'.$path.')', $llms);
+        }
+        $this->assertStringNotContainsString('](https://x-intellect.org/search', $llms);
+        $this->assertStringNotContainsString('](https://x-intellect.org/mag', $llms);
     }
 
     public function test_image_alt_is_filled_from_title_on_save(): void
